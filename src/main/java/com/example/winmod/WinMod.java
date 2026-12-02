@@ -1,21 +1,22 @@
 package com.example.winmod;
 
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.minecraft.util.Identifier;
 
 import java.util.*;
 
 public class WinMod implements ModInitializer {
-    public static final Identifier TOGGLE = new Identifier("winmod", "toggle");
     public static boolean hostWins = false;
     public static final ArrayDeque<Integer> queue = new ArrayDeque<>();
     private static final Random RNG = new Random();
 
     @Override
     public void onInitialize() {
-        ServerPlayNetworking.registerGlobalReceiver(TOGGLE, (server, player, handler, buf, sender) ->
-            server.execute(() -> {
+        PayloadTypeRegistry.playC2S().register(TogglePayload.ID, TogglePayload.CODEC);
+
+        ServerPlayNetworking.registerGlobalReceiver(TogglePayload.ID, (payload, context) ->
+            context.server().execute(() -> {
                 hostWins = !hostWins;   // prvi K = host pobeđuje
                 newRound();
             }));
