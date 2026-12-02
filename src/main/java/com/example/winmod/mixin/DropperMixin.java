@@ -1,8 +1,11 @@
 package com.example.winmod.mixin;
 
 import com.example.winmod.WinMod;
+import net.minecraft.block.BlockState;
 import net.minecraft.block.DropperBlock;
 import net.minecraft.block.entity.DispenserBlockEntity;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.MapIdComponent;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.server.world.ServerWorld;
@@ -30,7 +33,7 @@ public class DropperMixin {
     };
 
     @Inject(method = "dispense", at = @At("HEAD"))
-    private void winmod$card(ServerWorld world, BlockPos pos, CallbackInfo ci) {
+    private void winmod$card(ServerWorld world, BlockState state, BlockPos pos, CallbackInfo ci) {
         if (!(world.getBlockEntity(pos) instanceof DispenserBlockEntity dropper)) return;
 
         if (WinMod.queue.isEmpty()) WinMod.newRound();
@@ -38,7 +41,7 @@ public class DropperMixin {
 
         int rank = Math.min(c % 13 + 1, 10);
         ItemStack card = new ItemStack(Items.FILLED_MAP);
-        card.getOrCreateNbt().putInt("map", MAP_IDS[rank]);
+        card.set(DataComponentTypes.MAP_ID, new MapIdComponent(MAP_IDS[rank]));
 
         dropper.clear();
         dropper.setStack(0, card);
